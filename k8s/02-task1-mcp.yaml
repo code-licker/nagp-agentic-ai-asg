@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task1-mcp
+  namespace: nagp-agentic-ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: task1-mcp
+  template:
+    metadata:
+      labels:
+        app: task1-mcp
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: pf-instance-primary-vnic
+      containers:
+        - name: task1-mcp
+          image: hostel-mcp:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 9000
+          env:
+            - name: MCP_HOST
+              value: "0.0.0.0"
+            - name: MCP_PORT
+              value: "9000"
+            - name: HOSTEL_MCP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: nagp-secrets
+                  key: HOSTEL_MCP_SECRET
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 9000
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 9000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: task1-mcp
+  namespace: nagp-agentic-ai
+spec:
+  type: ClusterIP
+  selector:
+    app: task1-mcp
+  ports:
+    - name: http
+      port: 9000
+      targetPort: 9000

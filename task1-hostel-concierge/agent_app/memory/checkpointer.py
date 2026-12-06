@@ -1,0 +1,16 @@
+"""LangGraph short-term memory backed by SQLite, keyed by ``thread_id``."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import sqlite3
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+
+
+def create_checkpointer(database_path: Path | str) -> SqliteSaver:
+    path = Path(database_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path, check_same_thread=False)
+    connection.execute("PRAGMA journal_mode = WAL")
+    return SqliteSaver(connection)

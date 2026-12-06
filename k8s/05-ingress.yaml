@@ -1,0 +1,72 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: n8n-strip-prefix
+  namespace: nagp-agentic-ai
+spec:
+  stripPrefix:
+    prefixes:
+      - /task-2-n8n
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: n8n-headers
+  namespace: nagp-agentic-ai
+spec:
+  headers:
+    customResponseHeaders:
+      X-Frame-Options: ""
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nagp-project-ingress
+  namespace: nagp-agentic-ai
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - project.nagp-agentic-ai-asg.rohanbaranwal.in
+      secretName: nagp-project-tls
+  rules:
+    - host: project.nagp-agentic-ai-asg.rohanbaranwal.in
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: task1-web
+                port:
+                  number: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nagp-n8n-ingress
+  namespace: nagp-agentic-ai
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.middlewares: nagp-agentic-ai-n8n-strip-prefix@kubernetescrd,nagp-agentic-ai-n8n-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - project.nagp-agentic-ai-asg.rohanbaranwal.in
+      secretName: nagp-project-tls
+  rules:
+    - host: project.nagp-agentic-ai-asg.rohanbaranwal.in
+      http:
+        paths:
+          - path: /task-2-n8n
+            pathType: Prefix
+            backend:
+              service:
+                name: n8n
+                port:
+                  number: 5678

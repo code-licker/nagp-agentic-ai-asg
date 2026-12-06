@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI Services</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0d0e11;
+      color: #ededed;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 72px 24px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #f5f5f5;
+    }
+    .lead {
+      margin: 0 0 36px;
+      color: #9ca3af;
+      font-size: 14px;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    a.item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 22px;
+      background: #14161b;
+      border: 1px solid #242832;
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    a.item:hover {
+      background: #181b21;
+      border-color: #3a4152;
+    }
+    .item-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #f3f4f6;
+      margin: 0 0 4px;
+    }
+    .item-desc {
+      margin: 0;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+    .item-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #d1d5db;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Agentic AI Services</h1>
+    <p class="lead">Select a service to open.</p>
+
+    <div class="list">
+      <a class="item" href="/task-1-hostel-concierge/">
+        <div>
+          <div class="item-title">Sunrise Hostel Concierge</div>
+          <p class="item-desc">Multi-agent booking and kitchen assistant backed by MCP tools and approval workflows.</p>
+        </div>
+        <span class="item-path">/task-1-hostel-concierge/</span>
+      </a>
+
+      <a class="item" href="/task-2-n8n/">
+        <div>
+          <div class="item-title">Smart Incident Response</div>
+          <p class="item-desc">n8n workflow for incident triage, redaction, routing, and validation.</p>
+        </div>
+        <span class="item-path">/task-2-n8n/</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

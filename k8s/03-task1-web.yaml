@@ -1,0 +1,107 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: task1-data-pvc
+  namespace: nagp-agentic-ai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task1-web
+  namespace: nagp-agentic-ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: task1-web
+  template:
+    metadata:
+      labels:
+        app: task1-web
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: pf-instance-primary-vnic
+      containers:
+        - name: task1-web
+          image: hostel-web:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nagp-secrets
+                  key: GEMINI_API_KEY
+            - name: HOSTEL_MCP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: nagp-secrets
+                  key: HOSTEL_MCP_SECRET
+            - name: HOSTEL_MCP_URL
+              value: "http://task1-mcp:9000/mcp"
+            - name: GEMINI_MODEL
+              value: "gemini-3.5-flash-lite"
+            - name: ORCHESTRATOR_MODEL
+              value: "gemini-3.5-flash-lite"
+            - name: SPECIALIST_MODEL
+              value: "gemini-3.5-flash-lite"
+            - name: HOSTEL_DEMO_GUEST_ID
+              value: "G105"
+            - name: HOSTEL_DEMO_ROOM
+              value: "305"
+            - name: HOSTEL_MAX_MODEL_STEPS
+              value: "6"
+            - name: HOSTEL_MAX_SPECIALIST_CALLS
+              value: "2"
+            - name: HOSTEL_MAX_TOOL_CALLS
+              value: "2"
+            - name: HOSTEL_MEMORY_DB_PATH
+              value: "/data/hostel_concierge.sqlite3"
+          volumeMounts:
+            - name: task1-data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "768Mi"
+              cpu: "1000m"
+      volumes:
+        - name: task1-data
+          persistentVolumeClaim:
+            claimName: task1-data-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: task1-web
+  namespace: nagp-agentic-ai
+spec:
+  type: ClusterIP
+  selector:
+    app: task1-web
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

@@ -1,0 +1,21 @@
+{
+  "hostel": "Sunrise Hostel",
+  "timezone": "UTC",
+  "meals": [
+    {
+      "meal": "breakfast",
+      "open": "06:30",
+      "close": "11:00"
+    },
+    {
+      "meal": "lunch",
+      "open": "12:00",
+      "close": "16:00"
+    },
+    {
+      "meal": "dinner",
+      "open": "18:00",
+      "close": "23:30"
+    }
+  ]
+}

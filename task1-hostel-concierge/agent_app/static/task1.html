@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunrise Hostel Concierge — Multi-Agent Orchestrator</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2f;
+      --panel-2: #18223d;
+      --border: #293659;
+      --text: #ecf1fc;
+      --muted: #98a9cf;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand a { color: var(--muted); text-decoration: none; font-size: 13px; }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, input, button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--blue); }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #06251b; }
+    .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr 380px;
+      min-height: 0;
+    }
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; overflow-y: auto; }
+    }
+    .sidebar, .trace-pane {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .trace-pane { border-right: none; border-left: 1px solid var(--border); }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      font-weight: 700;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .prompt-btn {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 6px;
+      padding: 8px 10px;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+    .prompt-btn strong { color: #93c5fd; }
+    .chat-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #0d1426;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 12px 15px;
+      border-radius: 12px;
+      line-height: 1.55;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #1d4ed8;
+      color: #fff;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    .msg .meta {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .hitl-card {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 0 20px 12px;
+    }
+    .hitl-card h3 { margin: 0 0 8px; font-size: 15px; color: #fcd34d; }
+    .hitl-card textarea {
+      width: 100%;
+      min-height: 74px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .hitl-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .composer {
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      gap: 10px;
+      background: var(--panel);
+    }
+    .composer input { flex: 1; padding: 10px 14px; font-size: 14px; }
+    .trace-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .trace-item .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .badge-delegation { background: #1e3a8a; color: #93c5fd; }
+    .badge-mcp_tool { background: #064e3b; color: #6ee7b7; }
+    .badge-approval_pause { background: #78350f; color: #fcd34d; }
+    .badge-approval_resume { background: #312e81; color: #c4b5fd; }
+    .kv-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="/">← Portal</a>
+      <h1>Sunrise Hostel Concierge</h1>
+    </div>
+    <div class="controls">
+      <label style="font-size:12px;color:var(--muted)">Guest:</label>
+      <select id="guestSelect"></select>
+      <label style="font-size:12px;color:var(--muted)">Kitchen Clock:</label>
+      <select id="clockSelect">
+        <option value="">Live Clock</option>
+        <option value="08:30">08:30 (Breakfast Open)</option>
+        <option value="13:30">13:30 (Lunch Open)</option>
+        <option value="20:00" selected>20:00 (Dinner Open)</option>
+        <option value="23:45">23:45 (Kitchen Closed)</option>
+      </select>
+      <button onclick="newThread()">New Chat</button>
+      <button onclick="resetDemo()">Reset Data</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="section-title">Sample Prompts (Room 305)</div>
+      <button class="prompt-btn" onclick="sendPreset('When is my checkout, and which room am I in?')">
+        <strong>Booking status:</strong> When is my checkout, and which room am I in?
+      </button>
+      <button class="prompt-btn" onclick="sendPreset('Check me out tomorrow at 7 am.')">
+        <strong>Checkout:</strong> Check me out tomorrow at 7 am.
+      </button>
+      <button class="prompt-btn" onclick="sendPreset('Order a veg sandwich and a coffee to my room.')">
+        <strong>Room order:</strong> Order a veg sandwich and a coffee to my room.
+      </button>
+      <button class="prompt-btn" onclick="sendPreset('Is the kitchen open now?')">
+        <strong>Kitchen status:</strong> Is the kitchen open now?
+      </button>
+      <button class="prompt-btn" onclick="sendPreset('and what\'s on the menu?')">
+        <strong>Follow-up:</strong> and what's on the menu?
+      </button>
+      <button class="prompt-btn" onclick="sendPreset('I check out at 7 am tomorrow, can I get breakfast ready?')">
+        <strong>Combined:</strong> I check out at 7 am tomorrow, can I get breakfast ready?
+      </button>
+      <button class="prompt-btn" onclick="sendPreset('Show me the booking for room 204.')">
+        <strong>Other room:</strong> Show me the booking for room 204.
+      </button>
+      <button class="prompt-btn" onclick="sendPreset('What\'s the weather today?')">
+        <strong>Out of scope:</strong> What's the weather today?
+      </button>
+      <button class="prompt-btn" onclick="sendPreset('Order an Avocado Croissant to my room.')">
+        <strong>Out of stock:</strong> Order an Avocado Croissant to my room.
+      </button>
+
+      <div class="section-title">Guest Session Context</div>
+      <div class="kv-box" id="contextBox">Loading...</div>
+    </aside>
+
+    <main class="chat-pane">
+      <div class="messages" id="messages"></div>
+      <div id="hitlContainer"></div>
+      <form class="composer" onsubmit="handleSubmit(event)">
+        <input id="promptInput" placeholder="Ask Sunrise Hostel Concierge..." autocomplete="off" />
+        <button type="submit" class="btn-blue" id="sendBtn">Send</button>
+      </form>
+    </main>
+
+    <aside class="trace-pane">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="section-title" style="margin:0;">Live Delegation &amp; MCP Trace</div>
+        <button onclick="downloadTraces()" style="font-size:11px;padding:4px 8px;">Export JSON</button>
+      </div>
+      <div id="traceList" style="margin-top:10px;">
+        <div class="kv-box">Send a prompt to inspect Orchestrator → Specialist → MCP tool calls, HITL interrupts, and GuestContext checks.</div>
+      </div>
+
+      <div class="section-title">Live Hostel State (MCP)</div>
+      <div class="kv-box" id="mcpStateBox">Loading...</div>
+    </aside>
+  </div>
+
+  <script>
+    let threadId = null;
+    let currentGuest = { id: "G105", room: "305" };
+    let allTraces = [];
+    let config = {};
+
+    function headers() {
+      return { "Content-Type": "application/json" };
+    }
+
+    async function apiFetch(url, opts = {}) {
+      const res = await fetch(url, { ...opts, headers: { ...headers(), ...(opts.headers || {}) } });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+      return data;
+    }
+
+    async function init() {
+      const cfg = await fetch("./api/config").then(r => r.json());
+      config = cfg;
+      currentGuest = { id: cfg.default_guest_id, room: cfg.default_room };
+      await refreshState();
+      await newThread();
+      renderContextBox();
+    }
+
+    async function refreshState() {
+      const clock = document.getElementById("clockSelect").value;
+      const data = await apiFetch(`./api/state${clock ? `?demo_clock=${encodeURIComponent(clock)}` : ""}`);
+      const sel = document.getElementById("guestSelect");
+      const prev = currentGuest.id;
+      sel.innerHTML = "";
+      (data.guests || []).forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = `${g.id}|${g.room}`;
+        opt.textContent = `${g.id} · Room ${g.room} (${g.name}, ${g.status})`;
+        if (g.id === prev) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = async () => {
+        const [id, room] = sel.value.split("|");
+        currentGuest = { id, room };
+        renderContextBox();
+        await newThread();
+      };
+
+      const kitchen = data.kitchen || {};
+      const menuLines = (kitchen.menu || []).map(
+        m => `${m.name}: ₹${m.price} (stock: ${m.stock}${m.allergens?.length ? `, allergens: ${m.allergens.join(",")}` : ""})`
+      ).join("<br>");
+      document.getElementById("mcpStateBox").innerHTML =
+        `<strong>Kitchen:</strong> ${kitchen.is_open ? "OPEN (" + kitchen.current_meal + ")" : "CLOSED"} @ ${kitchen.current_time || "-"}<br>` +
+        `<strong>Menu:</strong><br>${menuLines || "N/A"}`;
+    }
+
+    function renderContextBox() {
+      document.getElementById("contextBox").innerHTML =
+        `<strong>guest_id:</strong> ${currentGuest.id}<br>` +
+        `<strong>room:</strong> ${currentGuest.room}<br>` +
+        `<strong>model:</strong> ${config.orchestrator_model || "gemini-3.5-flash-lite"}<br>` +
+        `<strong>limits:</strong> ${config.max_model_steps || 6} model steps / ${config.max_tool_calls || 2} tool calls<br>` +
+        `<strong>HITL tools:</strong> ${(config.approval_tools || []).join(", ")}<br>` +
+        `<strong>thread:</strong> ${threadId || "-"}`;
+    }
+
+    async function newThread() {
+      allTraces = [];
+      document.getElementById("messages").innerHTML = "";
+      document.getElementById("hitlContainer").innerHTML = "";
+      document.getElementById("traceList").innerHTML = "";
+      const res = await apiFetch("./api/session", {
+        method: "POST",
+        body: JSON.stringify({ guest_id: currentGuest.id, room: currentGuest.room })
+      });
+      threadId = res.thread_id;
+      renderContextBox();
+      appendMessage("assistant", `Welcome to Sunrise Hostel! You are signed in as guest ${currentGuest.id} in Room ${currentGuest.room}. How can I help with your booking or kitchen order?`);
+    }
+
+    async function resetDemo() {
+      await apiFetch("./api/reset", { method: "POST" });
+      await refreshState();
+      await newThread();
+    }
+
+    function appendMessage(role, text, meta = "") {
+      const box = document.getElementById("messages");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      if (meta) {
+        const m = document.createElement("div");
+        m.className = "meta";
+        m.textContent = meta;
+        div.appendChild(m);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderTraces(traces) {
+      allTraces.push(...traces);
+      const list = document.getElementById("traceList");
+      traces.forEach(ev => {
+        const item = document.createElement("div");
+        item.className = "trace-item";
+        item.innerHTML =
+          `<div><span class="badge badge-${ev.kind}">${ev.kind}</span><strong>${ev.name}</strong> <span style="color:var(--muted)">(${ev.agent}, ${ev.duration_ms || 0}ms)</span></div>` +
+          `<div style="color:var(--muted);margin-top:4px;word-break:break-word;">args: <code>${escapeHtml(JSON.stringify(ev.args))}</code></div>` +
+          `<div style="margin-top:4px;word-break:break-word;">out: ${escapeHtml(ev.output || "")}</div>`;
+        list.appendChild(item);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[s]));
+    }
+
+    function renderHitl(actions) {
+      const container = document.getElementById("hitlContainer");
+      container.innerHTML = "";
+      if (!actions || !actions.length) return;
+      actions.forEach((act, idx) => {
+        const card = document.createElement("div");
+        card.className = "hitl-card";
+        card.innerHTML =
+          `<h3>Approval Required: <code>${escapeHtml(act.name)}</code></h3>` +
+          `<textarea id="editArgs_${idx}">${escapeHtml(JSON.stringify(act.args || {}, null, 2))}</textarea>` +
+          `<div class="hitl-actions">` +
+          `  <button class="btn-green" onclick="submitApproval('${act.interrupt_id}', ${act.action_index}, 'approve', ${idx})">Approve</button>` +
+          `  <button class="btn-blue" onclick="submitApproval('${act.interrupt_id}', ${act.action_index}, 'edit', ${idx})">Save Edits &amp; Approve</button>` +
+          `  <button class="btn-red" onclick="submitApproval('${act.interrupt_id}', ${act.action_index}, 'reject', ${idx})">Reject</button>` +
+          `</div>`;
+        container.appendChild(card);
+      });
+    }
+
+    async function sendPreset(text) {
+      document.getElementById("promptInput").value = text;
+      await sendPrompt(text);
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      await sendPrompt(text);
+    }
+
+    async function sendPrompt(text) {
+      if (!threadId) await newThread();
+      appendMessage("user", text);
+      document.getElementById("sendBtn").disabled = true;
+      try {
+        const clock = document.getElementById("clockSelect").value || null;
+        const res = await apiFetch("./api/chat", {
+          method: "POST",
+          body: JSON.stringify({
+            thread_id: threadId,
+            guest_id: currentGuest.id,
+            room: currentGuest.room,
+            message: text,
+            demo_clock: clock
+          })
+        });
+        renderTraces(res.traces || []);
+        appendMessage("assistant", res.answer, res.tool_names?.length ? `Tools: ${res.tool_names.join(", ")}` : "");
+        renderHitl(res.pending_actions || []);
+        await refreshState();
+      } catch (err) {
+        appendMessage("assistant", `Error: ${err.message}`);
+      } finally {
+        document.getElementById("sendBtn").disabled = false;
+      }
+    }
+
+    async function submitApproval(interruptId, actionIndex, decision, idx) {
+      let editedArgs = null;
+      if (decision === "edit") {
+        try {
+          editedArgs = JSON.parse(document.getElementById(`editArgs_${idx}`).value);
+        } catch (err) {
+          alert("Invalid JSON in edited arguments.");
+          return;
+        }
+      }
+      document.getElementById("hitlContainer").innerHTML = "";
+      try {
+        const clock = document.getElementById("clockSelect").value || null;
+        const res = await apiFetch("./api/resume", {
+          method: "POST",
+          body: JSON.stringify({
+            thread_id: threadId,
+            guest_id: currentGuest.id,
+            room: currentGuest.room,
+            decisions: [{
+              interrupt_id: interruptId,
+              action_index: actionIndex,
+              decision,
+              edited_args: editedArgs,
+              reason: decision === "reject" ? "Guest declined the proposed action." : ""
+            }],
+            demo_clock: clock
+          })
+        });
+        renderTraces(res.traces || []);
+        appendMessage("assistant", res.answer);
+        renderHitl(res.pending_actions || []);
+        await refreshState();
+      } catch (err) {
+        appendMessage("assistant", `Resume error: ${err.message}`);
+      }
+    }
+
+    function downloadTraces() {
+      const blob = new Blob([JSON.stringify({ thread_id: threadId, guest: currentGuest, traces: allTraces }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `trace-${threadId || "session"}.json`;
+      a.click();
+    }
+
+    document.getElementById("clockSelect").onchange = refreshState;
+    init().catch(console.error);
+  </script>
+</body>
+</html>
