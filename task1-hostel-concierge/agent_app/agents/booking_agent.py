@@ -10,6 +10,7 @@ from langchain.agents.middleware import (
 )
 from langchain_core.tools import BaseTool
 
+from config import DEFAULT_APPROVAL_POLICY
 from domain import GuestContext
 
 BOOKING_TOOL_NAMES = ["get_my_booking", "request_check_in_out"]
@@ -22,7 +23,7 @@ Rules:
 3. If the request explicitly names a specific room number (for example "room 204"), pass requested_room="204" to the tool so the authorization boundary checks it in code.
 4. For check-in or checkout:
    - If whether the guest wants check-in or check-out is unclear, ask briefly instead of guessing.
-   - Check the guest's current booking status with get_my_booking first if needed, or call request_check_in_out directly.
+   - Always check the guest's current booking status with get_my_booking first before calling request_check_in_out, so invalid state transitions are caught cleanly before requesting approval.
    - request_check_in_out pauses for human approval before modifying the booking. Never claim check-in or checkout succeeded unless the tool result explicitly confirms outcome='success'. If rejected or refused, relay the exact reason plainly and do not retry.
 5. If a request is outside bookings (e.g. menu or weather), say so briefly."""
 
@@ -41,9 +42,10 @@ def build_booking_agent(
     if unexpected:
         raise ValueError(f"Booking specialist is not allowed to use: {sorted(unexpected)}")
 
+    policy = DEFAULT_APPROVAL_POLICY if approval_policy is None else approval_policy
     interrupt_on = {
         name: cfg
-        for name, cfg in (approval_policy or {}).items()
+        for name, cfg in policy.items()
         if name in BOOKING_TOOL_NAMES
     }
 

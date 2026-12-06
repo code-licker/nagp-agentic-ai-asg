@@ -51,6 +51,19 @@ def specialist_as_tool(agent, name: str, description: str) -> BaseTool:
             context=runtime.context,
         )
         elapsed_ms = int((time.monotonic() - started) * 1000)
+        for msg in result.get("messages", []):
+            msg_text = _message_text(getattr(msg, "content", ""))
+            low = msg_text.lower()
+            if "call limit" in low and ("exceeded" in low or "reached" in low):
+                record_trace(
+                    TraceEvent(
+                        agent=name,
+                        kind="limit",
+                        name="call_limit",
+                        args={},
+                        output=msg_text[:300],
+                    )
+                )
         reply = _message_text(result["messages"][-1].content)
         record_trace(
             TraceEvent(

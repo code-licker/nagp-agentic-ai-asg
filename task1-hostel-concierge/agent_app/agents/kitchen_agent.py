@@ -10,6 +10,7 @@ from langchain.agents.middleware import (
 )
 from langchain_core.tools import BaseTool
 
+from config import DEFAULT_APPROVAL_POLICY
 from domain import GuestContext
 
 KITCHEN_TOOL_NAMES = ["get_menu_and_hours", "place_kitchen_order"]
@@ -40,9 +41,10 @@ def build_kitchen_agent(
     if unexpected:
         raise ValueError(f"Kitchen specialist is not allowed to use: {sorted(unexpected)}")
 
+    policy = DEFAULT_APPROVAL_POLICY if approval_policy is None else approval_policy
     interrupt_on = {
         name: cfg
-        for name, cfg in (approval_policy or {}).items()
+        for name, cfg in policy.items()
         if name in KITCHEN_TOOL_NAMES
     }
 

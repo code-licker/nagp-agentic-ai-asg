@@ -57,14 +57,23 @@ class ConciergeService:
         demo_clock: str | None = None,
     ) -> dict[str, Any]:
         self.store.get_conversation(thread_id, guest_id)
-        ctx = GuestContext(guest_id=guest_id, room=room, demo_clock=demo_clock)
-        with collect_turn_traces() as traces:
-            result = self.agent.invoke(
-                {"messages": [HumanMessage(content=prompt)]},
-                config={"configurable": {"thread_id": thread_id}},
-                context=ctx,
-            )
         self.store.add_message(thread_id, guest_id, "user", prompt)
+        ctx = GuestContext(guest_id=guest_id, room=room, demo_clock=demo_clock)
+        try:
+            with collect_turn_traces() as traces:
+                result = self.agent.invoke(
+                    {"messages": [HumanMessage(content=prompt)]},
+                    config={"configurable": {"thread_id": thread_id}},
+                    context=ctx,
+                )
+        except Exception as exc:
+            self.store.add_message(
+                thread_id,
+                guest_id,
+                "assistant",
+                f"Request failed: {exc}",
+            )
+            raise
         return self._finish(thread_id, guest_id, result, traces)
 
     def pending_approvals(self, thread_id: str, guest_id: str) -> list[dict[str, Any]]:
@@ -205,6 +214,20 @@ class ConciergeService:
                             output="Paused graph for human approval",
                         )
                     )
+
+        for m in turn:
+            text_val = content_as_text(getattr(m, "content", ""))
+            low = text_val.lower()
+            if "call limit" in low and ("exceeded" in low or "reached" in low):
+                traces.append(
+                    TraceEvent(
+                        agent="orchestrator",
+                        kind="limit",
+                        name="call_limit",
+                        args={},
+                        output=text_val[:300],
+                    )
+                )
 
         final = turn[-1] if turn else None
         answer = ""

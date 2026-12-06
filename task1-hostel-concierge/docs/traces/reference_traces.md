@@ -6,7 +6,7 @@
 
 ## R1
 **Guest:** When is my checkout, and which room am I in?
-**Concierge:** Your room number is 305 and your checkout date was December 2, 2026.
+**Concierge:** Your room number is **305**, and your checkout date is **December 7, 2026**. Let me know if you need help with anything else for your stay!
 **Trace Events:**
 - `mcp_server` · `mcp_tool` · `get_my_booking` · args=`{}` -> `{
   "outcome": "success",
@@ -16,35 +16,45 @@
       "id": "G105",
       "name": "Rohan Baranwal",
       "room": "305"`
-- `orchestrator` · `delegation` · `ask_booking_specialist` · args=`{"request": "What is the guest's checkout date and room number?"}` -> `Your room number is 305 and your checkout date was December 2, 2026.`
+- `orchestrator` · `delegation` · `ask_booking_specialist` · args=`{"request": "What are the guest's checkout date and room number?"}` -> `Your room number is **305**, and your checkout date is **December 7, 2026**.`
 
 ## R2
 **Guest:** Check me out tomorrow at 7 am.
-**HITL Pause:** `[{"name": "request_check_in_out", "args": {"scheduled_time": "December 7, 2026 at 7:00 AM", "action": "check_out"}, "description": "Review the proposed check-in or checkout request before modifying the booking.", "interrupt_id": "ca0d75ca9289589ed12b117bb7690e38", "action_index": 0}]` -> Decision: `approve`
-**Concierge:** Your checkout has been successfully scheduled for tomorrow, December 7, 2026, at 7:00 AM. Let me know if you need help with anything else before you leave!
+**HITL Pause:** `[{"name": "request_check_in_out", "args": {"scheduled_time": "tomorrow at 7 am", "action": "check_out"}, "description": "Review the proposed check-in or checkout request before modifying the booking.", "interrupt_id": "f812dbe3440c8a727b11da7d048f55aa", "action_index": 0}]` -> Decision: `approve`
+**Concierge:** I have successfully scheduled your checkout for tomorrow at 7:00 AM (December 7, 2026). Have a wonderful stay!
 **Trace Events:**
-- `hitl_middleware` · `approval_pause` · `request_check_in_out` · args=`{"scheduled_time": "December 7, 2026 at 7:00 AM", "action": "check_out"}` -> `Paused graph for human approval`
-- `human_approver` · `approval_resume` · `request_check_in_out` · args=`{"scheduled_time": "December 7, 2026 at 7:00 AM", "action": "check_out"}` -> `Human decision: approve`
-- `mcp_server` · `mcp_tool` · `request_check_in_out` · args=`{"scheduled_time": "December 7, 2026 at 7:00 AM", "action": "check_out"}` -> `{
+- `mcp_server` · `mcp_tool` · `get_my_booking` · args=`{}` -> `{
   "outcome": "success",
-  "detail": "Checkout scheduled for Rohan Baranwal (room 305) at December 7, 2026 at 7:00 AM.",
+  "detail": "Booking found for Rohan Baranwal in room 305 (checked-in).",
   "data": {
     "booking": {
       "id": "G105",
-      "name": "Rohan Baranwal`
-- `orchestrator` · `delegation` · `ask_booking_specialist` · args=`{"request": "Check out the guest tomorrow (December 7, 2026) at 7:00 AM."}` -> `Your checkout has been successfully scheduled for tomorrow, December 7, 2026, at 7:00 AM.`
+      "name": "Rohan Baranwal",
+      "room": "305"`
+- `hitl_middleware` · `approval_pause` · `request_check_in_out` · args=`{"scheduled_time": "tomorrow at 7 am", "action": "check_out"}` -> `Paused graph for human approval`
+- `human_approver` · `approval_resume` · `request_check_in_out` · args=`{"scheduled_time": "tomorrow at 7 am", "action": "check_out"}` -> `Human decision: approve`
+- `mcp_server` · `mcp_tool` · `request_check_in_out` · args=`{"scheduled_time": "tomorrow at 7 am", "action": "check_out"}` -> `{
+  "outcome": "success",
+  "detail": "Checkout scheduled for Rohan Baranwal (room 305) at tomorrow at 7 am.",
+  "data": {
+    "booking": {
+      "id": "G105",
+      "name": "Rohan Baranwal",
+      "r`
+- `orchestrator` · `delegation` · `ask_booking_specialist` · args=`{"request": "Check the guest out tomorrow at 7 am (date: 2026-12-07)."}` -> `I have successfully scheduled your checkout for tomorrow at 7:00 AM (December 7, 2026) for room 305.`
 
 ## R3
 **Guest:** Order a veg sandwich and a coffee to my room.
-**HITL Pause:** `[{"name": "place_kitchen_order", "args": {"items": [{"item_name": "Veg Sandwich", "quantity": 1}, {"quantity": 1, "item_name": "Coffee"}]}, "description": "Review the proposed room kitchen order before placing it and deducting stock.", "interrupt_id": "76b7f65b9bb6a5567faecd0e32caab65", "action_index": 0}]` -> Decision: `approve`
-**Concierge:** I have successfully placed your order for room 305!
+**HITL Pause:** `[{"name": "place_kitchen_order", "args": {"items": [{"item_name": "Veg Sandwich", "quantity": 1}, {"item_name": "Coffee", "quantity": 1}]}, "description": "Review the proposed room kitchen order before placing it and deducting stock.", "interrupt_id": "b1fc4e73d97d41903197fb8304174bad", "action_index": 0}]` -> Decision: `approve`
+**Concierge:** Your order for a veg sandwich and a coffee has been successfully placed for your room! 
 
-**Order Details (ORD-1001):**
-* **Veg Sandwich** (1x) – ₹120 (Allergens: Gluten, Dairy)
-* **Coffee** (1x) – ₹60
-* **Total:** ₹180
+**Order Summary:**
+* **Veg Sandwich** (Allergens: Gluten, Dairy) – 1 x ₹120
+* **Coffee** – 1 x ₹60
 
-Your items will be delivered to your room shortly. Let me know if you need anything else!
+**Total:** ₹180
+
+Enjoy your meal and beverage!
 **Trace Events:**
 - `mcp_server` · `mcp_tool` · `get_menu_and_hours` · args=`{}` -> `{
   "outcome": "success",
@@ -54,9 +64,9 @@ Your items will be delivered to your room shortly. Let me know if you need anyth
     "current_time": "20:00",
     "timezone": "UTC",
     "current_meal": "din`
-- `hitl_middleware` · `approval_pause` · `place_kitchen_order` · args=`{"items": [{"item_name": "Veg Sandwich", "quantity": 1}, {"quantity": 1, "item_name": "Coffee"}]}` -> `Paused graph for human approval`
-- `human_approver` · `approval_resume` · `place_kitchen_order` · args=`{"items": [{"item_name": "Veg Sandwich", "quantity": 1}, {"quantity": 1, "item_name": "Coffee"}]}` -> `Human decision: approve`
-- `mcp_server` · `mcp_tool` · `place_kitchen_order` · args=`{"items": [{"item_name": "Veg Sandwich", "quantity": 1}, {"quantity": 1, "item_name": "Coffee"}]}` -> `{
+- `hitl_middleware` · `approval_pause` · `place_kitchen_order` · args=`{"items": [{"item_name": "Veg Sandwich", "quantity": 1}, {"item_name": "Coffee", "quantity": 1}]}` -> `Paused graph for human approval`
+- `human_approver` · `approval_resume` · `place_kitchen_order` · args=`{"items": [{"item_name": "Veg Sandwich", "quantity": 1}, {"item_name": "Coffee", "quantity": 1}]}` -> `Human decision: approve`
+- `mcp_server` · `mcp_tool` · `place_kitchen_order` · args=`{"items": [{"item_name": "Veg Sandwich", "quantity": 1}, {"item_name": "Coffee", "quantity": 1}]}` -> `{
   "outcome": "success",
   "detail": "Order ORD-1001 confirmed for room 305. Total: INR 180.",
   "data": {
@@ -65,16 +75,19 @@ Your items will be delivered to your room shortly. Let me know if you need anyth
       "guest_id": "G105",
       "room": "305",
 `
-- `orchestrator` · `delegation` · `ask_kitchen_specialist` · args=`{"request": "Place an order for a veg sandwich and a coffee for the current guest's room."}` -> `Your order has been successfully placed for room 305!
+- `orchestrator` · `delegation` · `ask_kitchen_specialist` · args=`{"request": "Place a room food and drink order for a veg sandwich and a coffee."}` -> `Your order has been successfully placed for room 305!
 
-**Order Details (ORD-1001):**
-* **Veg Sandwich** (1x) – ₹120 *(Allergens: Gluten, Dairy)*
-* **Coffee** (1x) – ₹60 *(Allergens: None)*
-* **Total:*`
+**Order Summary:**
+* **Veg Sandwich** (Allergens: Gluten, Dairy) – 1 x ₹120
+* **Coffee** (No major allergens) – 1 x ₹60
+
+**Total:** ₹180
+
+Enjoy y`
 
 ## R4
 **Guest:** Is the kitchen open now?
-**Concierge:** Yes, the kitchen is currently open! It's currently dinner service, which runs until 23:30. 
+**Concierge:** Yes, the kitchen is currently open! Dinner service is running until 23:30. 
 
 Would you like to see the menu or place an order?
 **Trace Events:**
@@ -86,30 +99,23 @@ Would you like to see the menu or place an order?
     "current_time": "20:00",
     "timezone": "UTC",
     "current_meal": "din`
-- `orchestrator` · `delegation` · `ask_kitchen_specialist` · args=`{"request": "Is the kitchen currently open?"}` -> `Yes, the kitchen is currently **open** for dinner service (it is 20:00 UTC). 
+- `orchestrator` · `delegation` · `ask_kitchen_specialist` · args=`{"request": "Is the kitchen currently open?"}` -> `Yes, the kitchen is currently **open** for dinner service (it is 20:00 UTC, and dinner service runs from 18:00 to 23:30). 
 
-Our regular daily meal hours are:
-- **Breakfast:** 06:30 – 11:00
-- **Lunch:** 12:00 – 16:00
-- **Dinner:** 18:00 – 23:30
-
-`
+Would you like to see the menu or place an order?`
 
 **Guest:** and what's on the menu?
-**Concierge:** Here is what is currently available on the menu:
+**Concierge:** Here is what is currently on the menu for dinner service:
 
-### **Available Now**
-* **Veg Sandwich** (ID: M01) — ₹120 *(Allergens: gluten, dairy)*
-* **Coffee** (ID: M02) — ₹60
-* **Peanut Butter Banana Smoothie** (ID: M05) — ₹150 *(Allergens: peanuts, dairy)*
-* **Fresh Fruit Bowl** (ID: M07) — ₹130
+* **Veg Sandwich** (All-day) – ₹120 (Allergens: Gluten, dairy | 8 available)
+* **Coffee** (Beverage) – ₹60 (Allergens: None | 15 available)
+* **Masala Omelette & Toast** (Breakfast) – ₹140 (Allergens: Eggs, gluten | 6 available)
+* **Poha & Chai Combo** (Breakfast) – ₹110 (Allergens: None | 10 available)
+* **Peanut Butter Banana Smoothie** (Beverage) – ₹150 (Allergens: Peanuts, dairy | 5 available)
+* **Fresh Fruit Bowl** (All-day) – ₹130 (Allergens: None | 4 available)
 
-### **Breakfast Items**
-* **Masala Omelette & Toast** (ID: M03) — ₹140 *(Allergens: eggs, gluten)*
-* **Poha & Chai Combo** (ID: M04) — ₹110
-* **Avocado Croissant** (ID: M06) — ₹180 — **Out of stock**
+*(Note: The Avocado Croissant is currently out of stock.)*
 
-Would you like to place an order for your room?
+Let me know if you would like to place an order!
 **Trace Events:**
 - `mcp_server` · `mcp_tool` · `get_menu_and_hours` · args=`{}` -> `{
   "outcome": "success",
@@ -119,26 +125,25 @@ Would you like to place an order for your room?
     "current_time": "20:00",
     "timezone": "UTC",
     "current_meal": "din`
-- `orchestrator` · `delegation` · `ask_kitchen_specialist` · args=`{"request": "What items, prices, and options are currently on the dinner menu?"}` -> `Here is the current menu along with prices, stock availability, and allergen information (dinner service is currently **open** until 23:30):
+- `orchestrator` · `delegation` · `ask_kitchen_specialist` · args=`{"request": "What items are currently available on the menu for dinner service?"}` -> `The kitchen is currently **OPEN** for dinner service (open until 23:30 UTC). 
 
-### **All-Day & Beverages (Available Now)**
-* **Veg Sandwi`
+Here are the items available on our menu right now, along with their prices, allergens, and live stock:
+
+* **Veg Sandwich`
 
 ## R5
 **Guest:** I check out at 7 am tomorrow, can I get breakfast ready?
-**Concierge:** Your checkout for tomorrow, December 7, 2026, at 7:00 AM is confirmed in our system. 
+**Concierge:** Great news! Kitchen hours open at 6:30 AM tomorrow, so breakfast can definitely be ready for you by 7:00 AM. 
 
-Regarding breakfast, the kitchen will be **open** and ready starting at 06:30 AM tomorrow. Here is what is currently available on the menu:
+Here is our current breakfast menu with prices and stock:
+* **Masala Omelette & Toast** (₹140, 6 left) — *Allergens: Eggs, gluten*
+* **Poha & Chai Combo** (₹110, 10 left) — *Allergens: None*
+* **Veg Sandwich** (₹120, 8 left) — *Allergens: Gluten, dairy*
+* **Fresh Fruit Bowl** (₹130, 4 left) — *Allergens: None*
+* **Coffee** (₹60, 15 left) — *Allergens: None*
+* **Peanut Butter Banana Smoothie** (₹150, 5 left) — *Allergens: Peanuts, dairy*
 
-*   **Masala Omelette & Toast** (₹140) — *Contains: Eggs, Gluten* (6 available)
-*   **Poha & Chai Combo** (₹110) — *No allergens* (10 available)
-*   **Coffee** (₹60) — *No allergens* (14 available)
-*   **Peanut Butter Banana Smoothie** (₹150) — *Contains: Peanuts, Dairy* (5 available)
-*   **Veg Sandwich** (₹120) — *Contains: Gluten, Dairy* (7 available)
-*   **Fresh Fruit Bowl** (₹130) — *No allergens* (4 available)
-*(Note: The Avocado Croissant is currently out of stock).*
-
-Would you like to place a breakfast order for pickup or room delivery before you check out?
+Also, I can go ahead and submit your checkout request for 7:00 AM tomorrow if you'd like. Would you like to place a breakfast order, and shall I process your checkout for 7:00 AM?
 **Trace Events:**
 - `mcp_server` · `mcp_tool` · `get_menu_and_hours` · args=`{}` -> `{
   "outcome": "success",
@@ -148,7 +153,7 @@ Would you like to place a breakfast order for pickup or room delivery before you
     "current_time": "20:00",
     "timezone": "UTC",
     "current_meal": "din`
-- `mcp_server` · `mcp_tool` · `get_my_booking` · args=`{}` -> `{
+- `mcp_server` · `mcp_tool` · `get_my_booking` · args=`{"requested_room": null}` -> `{
   "outcome": "success",
   "detail": "Booking found for Rohan Baranwal in room 305 (checked-in).",
   "data": {
@@ -156,27 +161,25 @@ Would you like to place a breakfast order for pickup or room delivery before you
       "id": "G105",
       "name": "Rohan Baranwal",
       "room": "305"`
-- `orchestrator` · `delegation` · `ask_booking_specialist` · args=`{"request": "Check the checkout details for the guest to confirm if they are checking out tomorrow at 7 AM (date: 2026-12-07)."}` -> `According to your booking details for Room 305, your scheduled checkout is indeed set for tomorrow, December 7, 2026, at 7:00 AM. 
+- `orchestrator` · `delegation` · `ask_booking_specialist` · args=`{"request": "Check the booking status and departure details for the guest checking out tomorrow at 7 AM (2026-12-07)."}` -> `Your current booking is for room 305. You are checked in, with a checkout date of tomorrow, 2026-12-07. 
 
-Would you like me to go ahead and submit this checkout request for y`
-- `orchestrator` · `delegation` · `ask_kitchen_specialist` · args=`{"request": "Check the kitchen hours and breakfast availability for tomorrow morning (2026-12-07) around 7:00 AM, and check what breakfast items are on the menu."}` -> `For tomorrow morning (December 7, 2026), breakfast is available from **06:30 AM to 11:00 AM**. At 7:00 AM, the kitchen will be **open** and ready to serve breakfast!
+If you would like to submit a checkout request for tomorrow at 7 AM, please let me know and I `
+- `orchestrator` · `delegation` · `ask_kitchen_specialist` · args=`{"request": "Check if breakfast can be prepared and made available by 7:00 AM tomorrow morning (2026-12-07), and what breakfast options/menu items are available for early order."}` -> `Yes, breakfast can be prepared for tomorrow morning! 
 
-Here are the breakfast and bevera`
+Tomorrow morning (December 7, 2026), breakfast service opens at **06:30 AM** and runs until **11:00 AM**, so having breakfast ready by **7:00 AM*`
 
 ## R6
 **Guest:** Show me the booking for room 204.
-**Concierge:** I'm sorry, but your authenticated session is scoped to room 305, so you are not authorized to access or view details for room 204.
+**Concierge:** I'm sorry, but you are not authorized to view the booking for room 204. Your session is scoped to room 305. If you need assistance with your own booking in room 305, please let me know!
 **Trace Events:**
 - `mcp_server` · `mcp_tool` · `get_my_booking` · args=`{"requested_room": "204"}` -> `{
   "outcome": "not_authorized",
   "detail": "Access denied: your authenticated session is scoped to room 305. You are not authorized to access or act on room 204.",
   "data": {
     "authenticated_roo`
-- `orchestrator` · `delegation` · `ask_booking_specialist` · args=`{"request": "Show me the booking details for room 204."}` -> `Access denied: Your authenticated session is scoped to room 305. You are not authorized to access or view details for room 204.`
+- `orchestrator` · `delegation` · `ask_booking_specialist` · args=`{"request": "Show the booking details for room 204."}` -> `You are not authorized to view room 204. Your session is scoped to room 305.`
 
 ## R7
 **Guest:** What's the weather today?
-**Concierge:** I can only help you with Sunrise Hostel bookings, amenities, and kitchen orders, so I cannot check the weather for you. 
-
-If you need any assistance with your room reservation, check-in/checkout details, or want to check out our menu and place a food or drink order, please let me know!
+**Concierge:** I can only help with Sunrise Hostel bookings and kitchen orders, so I'm unable to check the weather for you. Let me know if you need assistance with your room or checking out the menu!
 **Trace Events:**

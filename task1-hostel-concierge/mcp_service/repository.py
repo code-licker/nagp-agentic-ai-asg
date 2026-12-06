@@ -32,7 +32,7 @@ class HostelRepository:
         self._meals: list[MealWindow] = []
         self._timezone: str = "UTC"
         self._orders: list[dict[str, object]] = []
-        self._idempotency: dict[str, ToolResponse] = {}
+        self._idempotency: dict[tuple[str, str], ToolResponse] = {}
         self._order_seq = 1000
         self.reload()
 
@@ -133,8 +133,9 @@ class HostelRepository:
         idempotency_key: str,
     ) -> ToolResponse:
         with self._lock:
-            if idempotency_key in self._idempotency:
-                return self._idempotency[idempotency_key]
+            cache_key = (caller.subject, idempotency_key)
+            if cache_key in self._idempotency:
+                return self._idempotency[cache_key]
 
             denied = self._check_room_access(caller, requested_room)
             if denied is not None:
@@ -206,7 +207,7 @@ class HostelRepository:
                 detail=msg,
                 data={"booking": updated.model_dump()},
             )
-            self._idempotency[idempotency_key] = response
+            self._idempotency[cache_key] = response
             return response
 
     def get_menu_and_hours(self, clock_override: str | None = None) -> ToolResponse:
@@ -248,8 +249,9 @@ class HostelRepository:
         idempotency_key: str,
     ) -> ToolResponse:
         with self._lock:
-            if idempotency_key in self._idempotency:
-                return self._idempotency[idempotency_key]
+            cache_key = (caller.subject, idempotency_key)
+            if cache_key in self._idempotency:
+                return self._idempotency[cache_key]
 
             denied = self._check_room_access(caller, requested_room)
             if denied is not None:
@@ -347,7 +349,7 @@ class HostelRepository:
                 detail=f"Order {order_id} confirmed for room {guest.room}. Total: INR {total}.",
                 data={"order": order_record},
             )
-            self._idempotency[idempotency_key] = response
+            self._idempotency[cache_key] = response
             return response
 
     def list_orders_for_guest(self, guest_id: str) -> list[dict[str, object]]:

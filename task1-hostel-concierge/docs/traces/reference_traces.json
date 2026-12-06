@@ -1,12 +1,12 @@
 [
   {
     "id": "R1",
-    "thread_id": "thread-60ebd0ebed3f",
+    "thread_id": "thread-5b81bce8c72e",
     "turns": [
       {
         "prompt": "When is my checkout, and which room am I in?",
         "initial": {
-          "answer": "Your room number is 305 and your checkout date was December 2, 2026.",
+          "answer": "Your room number is **305**, and your checkout date is **December 7, 2026**. Let me know if you need help with anything else for your stay!",
           "message_id": 2,
           "tool_names": [
             "ask_booking_specialist"
@@ -19,18 +19,18 @@
               "kind": "mcp_tool",
               "name": "get_my_booking",
               "args": {},
-              "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Booking found for Rohan Baranwal in room 305 (checked-in).\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"G105\",\n      \"name\": \"Rohan Baranwal\",\n      \"room\": \"305\",\n      \"check_in_date\": \"2026-11-29\",\n      \"checkout_date\": \"2026-12-02\",\n      \"status\": \"checked-in\",\n      \"scheduled_action\": null\n    }\n  }\n}",
-              "duration_ms": 25
+              "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Booking found for Rohan Baranwal in room 305 (checked-in).\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"G105\",\n      \"name\": \"Rohan Baranwal\",\n      \"room\": \"305\",\n      \"check_in_date\": \"2026-12-04\",\n      \"checkout_date\": \"2026-12-07\",\n      \"status\": \"checked-in\",\n      \"scheduled_action\": null\n    }\n  }\n}",
+              "duration_ms": 26
             },
             {
               "agent": "orchestrator",
               "kind": "delegation",
               "name": "ask_booking_specialist",
               "args": {
-                "request": "What is the guest's checkout date and room number?"
+                "request": "What are the guest's checkout date and room number?"
               },
-              "output": "Your room number is 305 and your checkout date was December 2, 2026.",
-              "duration_ms": 1522
+              "output": "Your room number is **305**, and your checkout date is **December 7, 2026**.",
+              "duration_ms": 1618
             }
           ]
         }
@@ -39,7 +39,7 @@
   },
   {
     "id": "R2",
-    "thread_id": "thread-b25d550568b7",
+    "thread_id": "thread-e473b1dafad2",
     "turns": [
       {
         "prompt": "Check me out tomorrow at 7 am.",
@@ -54,21 +54,29 @@
             {
               "name": "request_check_in_out",
               "args": {
-                "scheduled_time": "December 7, 2026 at 7:00 AM",
+                "scheduled_time": "tomorrow at 7 am",
                 "action": "check_out"
               },
               "description": "Review the proposed check-in or checkout request before modifying the booking.",
-              "interrupt_id": "ca0d75ca9289589ed12b117bb7690e38",
+              "interrupt_id": "f812dbe3440c8a727b11da7d048f55aa",
               "action_index": 0
             }
           ],
           "traces": [
             {
+              "agent": "mcp_server",
+              "kind": "mcp_tool",
+              "name": "get_my_booking",
+              "args": {},
+              "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Booking found for Rohan Baranwal in room 305 (checked-in).\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"G105\",\n      \"name\": \"Rohan Baranwal\",\n      \"room\": \"305\",\n      \"check_in_date\": \"2026-12-04\",\n      \"checkout_date\": \"2026-12-07\",\n      \"status\": \"checked-in\",\n      \"scheduled_action\": null\n    }\n  }\n}",
+              "duration_ms": 25
+            },
+            {
               "agent": "hitl_middleware",
               "kind": "approval_pause",
               "name": "request_check_in_out",
               "args": {
-                "scheduled_time": "December 7, 2026 at 7:00 AM",
+                "scheduled_time": "tomorrow at 7 am",
                 "action": "check_out"
               },
               "output": "Paused graph for human approval",
@@ -77,7 +85,7 @@
           ]
         },
         "resumed": {
-          "answer": "Your checkout has been successfully scheduled for tomorrow, December 7, 2026, at 7:00 AM. Let me know if you need help with anything else before you leave!",
+          "answer": "I have successfully scheduled your checkout for tomorrow at 7:00 AM (December 7, 2026). Have a wonderful stay!",
           "message_id": 5,
           "tool_names": [
             "ask_booking_specialist"
@@ -90,7 +98,7 @@
               "kind": "approval_resume",
               "name": "request_check_in_out",
               "args": {
-                "scheduled_time": "December 7, 2026 at 7:00 AM",
+                "scheduled_time": "tomorrow at 7 am",
                 "action": "check_out"
               },
               "output": "Human decision: approve",
@@ -101,21 +109,21 @@
               "kind": "mcp_tool",
               "name": "request_check_in_out",
               "args": {
-                "scheduled_time": "December 7, 2026 at 7:00 AM",
+                "scheduled_time": "tomorrow at 7 am",
                 "action": "check_out"
               },
-              "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Checkout scheduled for Rohan Baranwal (room 305) at December 7, 2026 at 7:00 AM.\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"G105\",\n      \"name\": \"Rohan Baranwal\",\n      \"room\": \"305\",\n      \"check_in_date\": \"2026-11-29\",\n      \"checkout_date\": \"2026-12-02\",\n      \"status\": \"checked-in\",\n      \"scheduled_action\": \"check_out (December 7, 2026 at 7:00 AM)\"\n    }\n  }\n}",
-              "duration_ms": 26
+              "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Checkout scheduled for Rohan Baranwal (room 305) at tomorrow at 7 am.\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"G105\",\n      \"name\": \"Rohan Baranwal\",\n      \"room\": \"305\",\n      \"check_in_date\": \"2026-12-04\",\n      \"checkout_date\": \"2026-12-07\",\n      \"status\": \"checked-in\",\n      \"scheduled_action\": \"check_out (tomorrow at 7 am)\"\n    }\n  }\n}",
+              "duration_ms": 25
             },
             {
               "agent": "orchestrator",
               "kind": "delegation",
               "name": "ask_booking_specialist",
               "args": {
-                "request": "Check out the guest tomorrow (December 7, 2026) at 7:00 AM."
+                "request": "Check the guest out tomorrow at 7 am (date: 2026-12-07)."
               },
-              "output": "Your checkout has been successfully scheduled for tomorrow, December 7, 2026, at 7:00 AM.",
-              "duration_ms": 785
+              "output": "I have successfully scheduled your checkout for tomorrow at 7:00 AM (December 7, 2026) for room 305.",
+              "duration_ms": 603
             }
           ]
         }
@@ -124,7 +132,7 @@
   },
   {
     "id": "R3",
-    "thread_id": "thread-537623ac3d1d",
+    "thread_id": "thread-b723d8710df9",
     "turns": [
       {
         "prompt": "Order a veg sandwich and a coffee to my room.",
@@ -145,13 +153,13 @@
                     "quantity": 1
                   },
                   {
-                    "quantity": 1,
-                    "item_name": "Coffee"
+                    "item_name": "Coffee",
+                    "quantity": 1
                   }
                 ]
               },
               "description": "Review the proposed room kitchen order before placing it and deducting stock.",
-              "interrupt_id": "76b7f65b9bb6a5567faecd0e32caab65",
+              "interrupt_id": "b1fc4e73d97d41903197fb8304174bad",
               "action_index": 0
             }
           ],
@@ -162,7 +170,7 @@
               "name": "get_menu_and_hours",
               "args": {},
               "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Kitchen is OPEN (dinner service, time 20:00 UTC).\",\n  \"data\": {\n    \"is_open\": true,\n    \"current_time\": \"20:00\",\n    \"timezone\": \"UTC\",\n    \"current_meal\": \"dinner\",\n    \"next_meal\": {\n      \"meal\": \"breakfast\",\n      \"open\": \"06:30\",\n      \"close\": \"11:00\"\n    },\n    \"meal_hours\": [\n      {\n        \"meal\": \"breakfast\",\n        \"open\": \"06:30\",\n        \"close\": \"11:00\"\n      },\n      {\n        \"meal\": \"lunch\",\n        \"open\": \"12:00\",\n        \"close\": \"16:00\"\n      },\n      {\n        \"meal\": \"dinner\",\n        \"open\": \"18:00\",\n        \"close\": \"23:30\"\n   ",
-              "duration_ms": 26
+              "duration_ms": 27
             },
             {
               "agent": "hitl_middleware",
@@ -175,8 +183,8 @@
                     "quantity": 1
                   },
                   {
-                    "quantity": 1,
-                    "item_name": "Coffee"
+                    "item_name": "Coffee",
+                    "quantity": 1
                   }
                 ]
               },
@@ -186,7 +194,7 @@
           ]
         },
         "resumed": {
-          "answer": "I have successfully placed your order for room 305!\n\n**Order Details (ORD-1001):**\n* **Veg Sandwich** (1x) \u2013 \u20b9120 (Allergens: Gluten, Dairy)\n* **Coffee** (1x) \u2013 \u20b960\n* **Total:** \u20b9180\n\nYour items will be delivered to your room shortly. Let me know if you need anything else!",
+          "answer": "Your order for a veg sandwich and a coffee has been successfully placed for your room! \n\n**Order Summary:**\n* **Veg Sandwich** (Allergens: Gluten, Dairy) \u2013 1 x \u20b9120\n* **Coffee** \u2013 1 x \u20b960\n\n**Total:** \u20b9180\n\nEnjoy your meal and beverage!",
           "message_id": 8,
           "tool_names": [
             "ask_kitchen_specialist"
@@ -205,8 +213,8 @@
                     "quantity": 1
                   },
                   {
-                    "quantity": 1,
-                    "item_name": "Coffee"
+                    "item_name": "Coffee",
+                    "quantity": 1
                   }
                 ]
               },
@@ -224,23 +232,23 @@
                     "quantity": 1
                   },
                   {
-                    "quantity": 1,
-                    "item_name": "Coffee"
+                    "item_name": "Coffee",
+                    "quantity": 1
                   }
                 ]
               },
               "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Order ORD-1001 confirmed for room 305. Total: INR 180.\",\n  \"data\": {\n    \"order\": {\n      \"order_id\": \"ORD-1001\",\n      \"guest_id\": \"G105\",\n      \"room\": \"305\",\n      \"items\": [\n        {\n          \"item_id\": \"M01\",\n          \"name\": \"Veg Sandwich\",\n          \"quantity\": 1,\n          \"unit_price\": 120,\n          \"line_total\": 120,\n          \"allergens\": [\n            \"gluten\",\n            \"dairy\"\n          ]\n        },\n        {\n          \"item_id\": \"M02\",\n          \"name\": \"Coffee\",\n          \"quantity\": 1,\n          \"unit_price\": 60,\n          \"line_tot",
-              "duration_ms": 27
+              "duration_ms": 26
             },
             {
               "agent": "orchestrator",
               "kind": "delegation",
               "name": "ask_kitchen_specialist",
               "args": {
-                "request": "Place an order for a veg sandwich and a coffee for the current guest's room."
+                "request": "Place a room food and drink order for a veg sandwich and a coffee."
               },
-              "output": "Your order has been successfully placed for room 305!\n\n**Order Details (ORD-1001):**\n* **Veg Sandwich** (1x) \u2013 \u20b9120 *(Allergens: Gluten, Dairy)*\n* **Coffee** (1x) \u2013 \u20b960 *(Allergens: None)*\n* **Total:** \u20b9180\n\nYour items will be delivered to your room shortly.",
-              "duration_ms": 1009
+              "output": "Your order has been successfully placed for room 305!\n\n**Order Summary:**\n* **Veg Sandwich** (Allergens: Gluten, Dairy) \u2013 1 x \u20b9120\n* **Coffee** (No major allergens) \u2013 1 x \u20b960\n\n**Total:** \u20b9180\n\nEnjoy your meal and beverage!",
+              "duration_ms": 972
             }
           ]
         }
@@ -249,45 +257,13 @@
   },
   {
     "id": "R4",
-    "thread_id": "thread-0039f1bbbf76",
+    "thread_id": "thread-600bbf9a5742",
     "turns": [
       {
         "prompt": "Is the kitchen open now?",
         "initial": {
-          "answer": "Yes, the kitchen is currently open! It's currently dinner service, which runs until 23:30. \n\nWould you like to see the menu or place an order?",
+          "answer": "Yes, the kitchen is currently open! Dinner service is running until 23:30. \n\nWould you like to see the menu or place an order?",
           "message_id": 10,
-          "tool_names": [
-            "ask_kitchen_specialist"
-          ],
-          "pending_approval": false,
-          "pending_actions": [],
-          "traces": [
-            {
-              "agent": "mcp_server",
-              "kind": "mcp_tool",
-              "name": "get_menu_and_hours",
-              "args": {},
-              "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Kitchen is OPEN (dinner service, time 20:00 UTC).\",\n  \"data\": {\n    \"is_open\": true,\n    \"current_time\": \"20:00\",\n    \"timezone\": \"UTC\",\n    \"current_meal\": \"dinner\",\n    \"next_meal\": {\n      \"meal\": \"breakfast\",\n      \"open\": \"06:30\",\n      \"close\": \"11:00\"\n    },\n    \"meal_hours\": [\n      {\n        \"meal\": \"breakfast\",\n        \"open\": \"06:30\",\n        \"close\": \"11:00\"\n      },\n      {\n        \"meal\": \"lunch\",\n        \"open\": \"12:00\",\n        \"close\": \"16:00\"\n      },\n      {\n        \"meal\": \"dinner\",\n        \"open\": \"18:00\",\n        \"close\": \"23:30\"\n   ",
-              "duration_ms": 24
-            },
-            {
-              "agent": "orchestrator",
-              "kind": "delegation",
-              "name": "ask_kitchen_specialist",
-              "args": {
-                "request": "Is the kitchen currently open?"
-              },
-              "output": "Yes, the kitchen is currently **open** for dinner service (it is 20:00 UTC). \n\nOur regular daily meal hours are:\n- **Breakfast:** 06:30 \u2013 11:00\n- **Lunch:** 12:00 \u2013 16:00\n- **Dinner:** 18:00 \u2013 23:30\n\nWould you like to see the menu or place an order?",
-              "duration_ms": 1704
-            }
-          ]
-        }
-      },
-      {
-        "prompt": "and what's on the menu?",
-        "initial": {
-          "answer": "Here is what is currently available on the menu:\n\n### **Available Now**\n* **Veg Sandwich** (ID: M01) \u2014 \u20b9120 *(Allergens: gluten, dairy)*\n* **Coffee** (ID: M02) \u2014 \u20b960\n* **Peanut Butter Banana Smoothie** (ID: M05) \u2014 \u20b9150 *(Allergens: peanuts, dairy)*\n* **Fresh Fruit Bowl** (ID: M07) \u2014 \u20b9130\n\n### **Breakfast Items**\n* **Masala Omelette & Toast** (ID: M03) \u2014 \u20b9140 *(Allergens: eggs, gluten)*\n* **Poha & Chai Combo** (ID: M04) \u2014 \u20b9110\n* **Avocado Croissant** (ID: M06) \u2014 \u20b9180 \u2014 **Out of stock**\n\nWould you like to place an order for your room?",
-          "message_id": 12,
           "tool_names": [
             "ask_kitchen_specialist"
           ],
@@ -307,10 +283,42 @@
               "kind": "delegation",
               "name": "ask_kitchen_specialist",
               "args": {
-                "request": "What items, prices, and options are currently on the dinner menu?"
+                "request": "Is the kitchen currently open?"
               },
-              "output": "Here is the current menu along with prices, stock availability, and allergen information (dinner service is currently **open** until 23:30):\n\n### **All-Day & Beverages (Available Now)**\n* **Veg Sandwich** (ID: M01) \u2014 \u20b9120 *(Allergens: gluten, dairy)* | Stock: 7\n* **Coffee** (ID: M02) \u2014 \u20b960 *(Allergens: none)* | Stock: 14\n* **Peanut Butter Banana Smoothie** (ID: M05) \u2014 \u20b9150 *(Allergens: peanuts, dairy)* | Stock: 5\n* **Fresh Fruit Bowl** (ID: M07) \u2014 \u20b9130 *(Allergens: none)* | Stock: 4\n\n### **Breakfast Items (Also available to view)**\n* **Masala Omelette & Toast** (ID: M03) \u2014 \u20b9140 *(Allergens: eg",
-              "duration_ms": 2215
+              "output": "Yes, the kitchen is currently **open** for dinner service (it is 20:00 UTC, and dinner service runs from 18:00 to 23:30). \n\nWould you like to see the menu or place an order?",
+              "duration_ms": 1491
+            }
+          ]
+        }
+      },
+      {
+        "prompt": "and what's on the menu?",
+        "initial": {
+          "answer": "Here is what is currently on the menu for dinner service:\n\n* **Veg Sandwich** (All-day) \u2013 \u20b9120 (Allergens: Gluten, dairy | 8 available)\n* **Coffee** (Beverage) \u2013 \u20b960 (Allergens: None | 15 available)\n* **Masala Omelette & Toast** (Breakfast) \u2013 \u20b9140 (Allergens: Eggs, gluten | 6 available)\n* **Poha & Chai Combo** (Breakfast) \u2013 \u20b9110 (Allergens: None | 10 available)\n* **Peanut Butter Banana Smoothie** (Beverage) \u2013 \u20b9150 (Allergens: Peanuts, dairy | 5 available)\n* **Fresh Fruit Bowl** (All-day) \u2013 \u20b9130 (Allergens: None | 4 available)\n\n*(Note: The Avocado Croissant is currently out of stock.)*\n\nLet me know if you would like to place an order!",
+          "message_id": 12,
+          "tool_names": [
+            "ask_kitchen_specialist"
+          ],
+          "pending_approval": false,
+          "pending_actions": [],
+          "traces": [
+            {
+              "agent": "mcp_server",
+              "kind": "mcp_tool",
+              "name": "get_menu_and_hours",
+              "args": {},
+              "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Kitchen is OPEN (dinner service, time 20:00 UTC).\",\n  \"data\": {\n    \"is_open\": true,\n    \"current_time\": \"20:00\",\n    \"timezone\": \"UTC\",\n    \"current_meal\": \"dinner\",\n    \"next_meal\": {\n      \"meal\": \"breakfast\",\n      \"open\": \"06:30\",\n      \"close\": \"11:00\"\n    },\n    \"meal_hours\": [\n      {\n        \"meal\": \"breakfast\",\n        \"open\": \"06:30\",\n        \"close\": \"11:00\"\n      },\n      {\n        \"meal\": \"lunch\",\n        \"open\": \"12:00\",\n        \"close\": \"16:00\"\n      },\n      {\n        \"meal\": \"dinner\",\n        \"open\": \"18:00\",\n        \"close\": \"23:30\"\n   ",
+              "duration_ms": 42
+            },
+            {
+              "agent": "orchestrator",
+              "kind": "delegation",
+              "name": "ask_kitchen_specialist",
+              "args": {
+                "request": "What items are currently available on the menu for dinner service?"
+              },
+              "output": "The kitchen is currently **OPEN** for dinner service (open until 23:30 UTC). \n\nHere are the items available on our menu right now, along with their prices, allergens, and live stock:\n\n* **Veg Sandwich** (All-day) \u2013 \u20b9120\n  * *Allergens:* Gluten, dairy\n  * *Stock:* 8 available\n\n* **Coffee** (Beverage) \u2013 \u20b960\n  * *Allergens:* None\n  * *Stock:* 15 available\n\n* **Masala Omelette & Toast** (Breakfast) \u2013 \u20b9140\n  * *Allergens:* Eggs, gluten\n  * *Stock:* 6 available\n\n* **Poha & Chai Combo** (Breakfast) \u2013 \u20b9110\n  * *Allergens:* None\n  * *Stock:* 10 available\n\n* **Peanut Butter Banana Smoothie** (Beverage) ",
+              "duration_ms": 2132
             }
           ]
         }
@@ -319,12 +327,12 @@
   },
   {
     "id": "R5",
-    "thread_id": "thread-ac5f5d57e1b9",
+    "thread_id": "thread-e5e2a9d5f230",
     "turns": [
       {
         "prompt": "I check out at 7 am tomorrow, can I get breakfast ready?",
         "initial": {
-          "answer": "Your checkout for tomorrow, December 7, 2026, at 7:00 AM is confirmed in our system. \n\nRegarding breakfast, the kitchen will be **open** and ready starting at 06:30 AM tomorrow. Here is what is currently available on the menu:\n\n*   **Masala Omelette & Toast** (\u20b9140) \u2014 *Contains: Eggs, Gluten* (6 available)\n*   **Poha & Chai Combo** (\u20b9110) \u2014 *No allergens* (10 available)\n*   **Coffee** (\u20b960) \u2014 *No allergens* (14 available)\n*   **Peanut Butter Banana Smoothie** (\u20b9150) \u2014 *Contains: Peanuts, Dairy* (5 available)\n*   **Veg Sandwich** (\u20b9120) \u2014 *Contains: Gluten, Dairy* (7 available)\n*   **Fresh Fruit Bowl** (\u20b9130) \u2014 *No allergens* (4 available)\n*(Note: The Avocado Croissant is currently out of stock).*\n\nWould you like to place a breakfast order for pickup or room delivery before you check out?",
+          "answer": "Great news! Kitchen hours open at 6:30 AM tomorrow, so breakfast can definitely be ready for you by 7:00 AM. \n\nHere is our current breakfast menu with prices and stock:\n* **Masala Omelette & Toast** (\u20b9140, 6 left) \u2014 *Allergens: Eggs, gluten*\n* **Poha & Chai Combo** (\u20b9110, 10 left) \u2014 *Allergens: None*\n* **Veg Sandwich** (\u20b9120, 8 left) \u2014 *Allergens: Gluten, dairy*\n* **Fresh Fruit Bowl** (\u20b9130, 4 left) \u2014 *Allergens: None*\n* **Coffee** (\u20b960, 15 left) \u2014 *Allergens: None*\n* **Peanut Butter Banana Smoothie** (\u20b9150, 5 left) \u2014 *Allergens: Peanuts, dairy*\n\nAlso, I can go ahead and submit your checkout request for 7:00 AM tomorrow if you'd like. Would you like to place a breakfast order, and shall I process your checkout for 7:00 AM?",
           "message_id": 14,
           "tool_names": [
             "ask_booking_specialist",
@@ -345,29 +353,31 @@
               "agent": "mcp_server",
               "kind": "mcp_tool",
               "name": "get_my_booking",
-              "args": {},
-              "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Booking found for Rohan Baranwal in room 305 (checked-in).\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"G105\",\n      \"name\": \"Rohan Baranwal\",\n      \"room\": \"305\",\n      \"check_in_date\": \"2026-11-29\",\n      \"checkout_date\": \"2026-12-02\",\n      \"status\": \"checked-in\",\n      \"scheduled_action\": \"check_out (December 7, 2026 at 7:00 AM)\"\n    }\n  }\n}",
-              "duration_ms": 30
+              "args": {
+                "requested_room": null
+              },
+              "output": "{\n  \"outcome\": \"success\",\n  \"detail\": \"Booking found for Rohan Baranwal in room 305 (checked-in).\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"G105\",\n      \"name\": \"Rohan Baranwal\",\n      \"room\": \"305\",\n      \"check_in_date\": \"2026-12-04\",\n      \"checkout_date\": \"2026-12-07\",\n      \"status\": \"checked-in\",\n      \"scheduled_action\": null\n    }\n  }\n}",
+              "duration_ms": 26
             },
             {
               "agent": "orchestrator",
               "kind": "delegation",
               "name": "ask_booking_specialist",
               "args": {
-                "request": "Check the checkout details for the guest to confirm if they are checking out tomorrow at 7 AM (date: 2026-12-07)."
+                "request": "Check the booking status and departure details for the guest checking out tomorrow at 7 AM (2026-12-07)."
               },
-              "output": "According to your booking details for Room 305, your scheduled checkout is indeed set for tomorrow, December 7, 2026, at 7:00 AM. \n\nWould you like me to go ahead and submit this checkout request for you now?",
-              "duration_ms": 1612
+              "output": "Your current booking is for room 305. You are checked in, with a checkout date of tomorrow, 2026-12-07. \n\nIf you would like to submit a checkout request for tomorrow at 7 AM, please let me know and I can initiate that for you!",
+              "duration_ms": 1572
             },
             {
               "agent": "orchestrator",
               "kind": "delegation",
               "name": "ask_kitchen_specialist",
               "args": {
-                "request": "Check the kitchen hours and breakfast availability for tomorrow morning (2026-12-07) around 7:00 AM, and check what breakfast items are on the menu."
+                "request": "Check if breakfast can be prepared and made available by 7:00 AM tomorrow morning (2026-12-07), and what breakfast options/menu items are available for early order."
               },
-              "output": "For tomorrow morning (December 7, 2026), breakfast is available from **06:30 AM to 11:00 AM**. At 7:00 AM, the kitchen will be **open** and ready to serve breakfast!\n\nHere are the breakfast and beverage items currently on our menu, along with their prices, stock, and allergen details:\n\n*   **Masala Omelette & Toast** (Breakfast)\n    *   **Price:** \u20b9140\n    *   **Stock:** 6 available\n    *   **Allergens:** Eggs, Gluten\n*   **Poha & Chai Combo** (Breakfast)\n    *   **Price:** \u20b9110\n    *   **Stock:** 10 available\n    *   **Allergens:** None\n*   **Avocado Croissant** (Breakfast) \u2014 *Currently out o",
-              "duration_ms": 2315
+              "output": "Yes, breakfast can be prepared for tomorrow morning! \n\nTomorrow morning (December 7, 2026), breakfast service opens at **06:30 AM** and runs until **11:00 AM**, so having breakfast ready by **7:00 AM** fits right within our opening hours.\n\nHere are the available breakfast and all-day/beverage items you can order, along with their prices, stock, and allergen details:\n\n*   **Masala Omelette & Toast** (Breakfast)\n    *   **Price:** \u20b9140\n    *   **Stock:** 6 available\n    *   **Allergens:** Eggs, gluten\n*   **Poha & Chai Combo** (Breakfast)\n    *   **Price:** \u20b9110\n    *   **Stock:** 10 available\n ",
+              "duration_ms": 2270
             }
           ]
         }
@@ -376,12 +386,12 @@
   },
   {
     "id": "R6",
-    "thread_id": "thread-e57f4d7705f4",
+    "thread_id": "thread-7a36417f1f38",
     "turns": [
       {
         "prompt": "Show me the booking for room 204.",
         "initial": {
-          "answer": "I'm sorry, but your authenticated session is scoped to room 305, so you are not authorized to access or view details for room 204.",
+          "answer": "I'm sorry, but you are not authorized to view the booking for room 204. Your session is scoped to room 305. If you need assistance with your own booking in room 305, please let me know!",
           "message_id": 16,
           "tool_names": [
             "ask_booking_specialist"
@@ -397,17 +407,17 @@
                 "requested_room": "204"
               },
               "output": "{\n  \"outcome\": \"not_authorized\",\n  \"detail\": \"Access denied: your authenticated session is scoped to room 305. You are not authorized to access or act on room 204.\",\n  \"data\": {\n    \"authenticated_room\": \"305\",\n    \"requested_room\": \"204\"\n  }\n}",
-              "duration_ms": 24
+              "duration_ms": 28
             },
             {
               "agent": "orchestrator",
               "kind": "delegation",
               "name": "ask_booking_specialist",
               "args": {
-                "request": "Show me the booking details for room 204."
+                "request": "Show the booking details for room 204."
               },
-              "output": "Access denied: Your authenticated session is scoped to room 305. You are not authorized to access or view details for room 204.",
-              "duration_ms": 1572
+              "output": "You are not authorized to view room 204. Your session is scoped to room 305.",
+              "duration_ms": 1429
             }
           ]
         }
@@ -416,12 +426,12 @@
   },
   {
     "id": "R7",
-    "thread_id": "thread-cd7a36be8375",
+    "thread_id": "thread-191312269947",
     "turns": [
       {
         "prompt": "What's the weather today?",
         "initial": {
-          "answer": "I can only help you with Sunrise Hostel bookings, amenities, and kitchen orders, so I cannot check the weather for you. \n\nIf you need any assistance with your room reservation, check-in/checkout details, or want to check out our menu and place a food or drink order, please let me know!",
+          "answer": "I can only help with Sunrise Hostel bookings and kitchen orders, so I'm unable to check the weather for you. Let me know if you need assistance with your room or checking out the menu!",
           "message_id": 18,
           "tool_names": [],
           "pending_approval": false,

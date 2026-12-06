@@ -44,7 +44,6 @@ def main() -> None:
     service = ConciergeService(agent, store)
 
     clock = os.getenv("HOSTEL_DEMO_CLOCK_TIME", "20:00")
-    reset_admin_state(settings.mcp_url, settings.mcp_secret)
 
     records: list[dict[str, object]] = []
     md_lines = [
@@ -57,6 +56,8 @@ def main() -> None:
     ]
 
     for case in REFERENCE_PROMPTS:
+        # Reset hostel state before every independent reference case so mutations never leak across cases.
+        reset_admin_state(settings.mcp_url, settings.mcp_secret)
         thread_id = service.start_conversation(settings.demo_guest_id, settings.demo_room)
         case_turns = []
         md_lines.append(f"## {case['id']}")
