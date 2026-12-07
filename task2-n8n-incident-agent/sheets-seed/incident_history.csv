@@ -1,3 +1,8 @@
 incident_id,symptoms_reported,resolving_team,root_cause,resolution
 INC-101,"Checkout failing at the payment step; customers see ""Something went wrong""",Payments backend,Payment configuration deployed with a wrong setting,Rolled back the latest payment release
 INC-087,Customers charged twice for one order,Payments backend,Duplicate payment requests after a timeout,Fixed the duplicate request handling and refunded affected customers
+INC-114,"Customers unable to log in; seeing ""Invalid session token"" after password entry",Auth and accounts,JWT signing key rotation mismatch between auth pods,Synced auth signing secret across all auth instances
+INC-119,Confirmed orders stuck in processing without shipping tracking numbers,Orders and fulfillment,Warehouse webhook consumer stalled on malformed payload,Moved poison message to dead-letter queue and restarted consumer
+INC-123,Site-wide HTTP 502 Bad Gateway across checkout and catalog pages,Platform and infrastructure,API gateway upstream connection pool exhausted after traffic spike,Scaled gateway replicas and increased upstream keepalive limits
+INC-128,Order confirmation emails and SMS OTP codes delayed by over 20 minutes,Notifications and messaging,Email/SMS provider rate limit reached during flash sale,Enabled secondary SMS/email provider failover
+INC-132,Category pages displaying stale yesterday promo prices instead of live discounts,Catalog and search,Scheduled price cache invalidation job failed silently,Re-ran price cache sync and added dead-man alert on cron job

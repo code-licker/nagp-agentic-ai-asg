@@ -31,6 +31,9 @@ Multi-agent hospitality concierge (LangGraph + FastMCP + Gemini) and smart incid
     - Structured JSON traces: [task1-hostel-concierge/docs/traces/reference_traces.json](task1-hostel-concierge/docs/traces/reference_traces.json)
   - **Mock Data:** [guests.json](task1-hostel-concierge/mock-data/guests.json), [menu.json](task1-hostel-concierge/mock-data/menu.json), [kitchen_hours.json](task1-hostel-concierge/mock-data/kitchen_hours.json)
   - **MCP Server:** [server.py](task1-hostel-concierge/mcp_service/server.py), [auth.py](task1-hostel-concierge/mcp_service/auth.py), [repository.py](task1-hostel-concierge/mcp_service/repository.py)
+  - **Demo Videos:**
+    - Part 1 (Concierge & HITL): [rohan-baranwal-task-1.1.mp4](https://nagarro-my.sharepoint.com/:v:/p/rohan_baranwal/IQD4ikvPkhj9TZSInjB-tcuYAWJyAFvh42jPkhHSn4r4mDA?e=tDP3Rt)
+    - Part 2 (Multi-specialist & Limits): [rohan-baranwal-task-1.2.mp4](https://nagarro-my.sharepoint.com/:v:/p/rohan_baranwal/IQD2Na38tKTuTKUXkRgX4g6EAWyVo7qWfRJVSW1u4iXUVZE?e=aBkdfe)
   - **Automated Tests:** [test_allowlists.py](task1-hostel-concierge/tests/test_allowlists.py), [test_context_security.py](task1-hostel-concierge/tests/test_context_security.py), [test_hitl_and_limits.py](task1-hostel-concierge/tests/test_hitl_and_limits.py), [test_api.py](task1-hostel-concierge/tests/test_api.py)
 
 ### Task 2: Smart Incident Response Agent (`task2-n8n-incident-agent/`)
@@ -39,6 +42,7 @@ Multi-agent hospitality concierge (LangGraph + FastMCP + Gemini) and smart incid
 - **Key files & deliverables:**
   - **Exported n8n Workflow JSON:** [task2-n8n-incident-agent/workflow.json](task2-n8n-incident-agent/workflow.json)
   - **Google Sheets Seed CSVs:** [team_directory.csv](task2-n8n-incident-agent/sheets-seed/team_directory.csv) and [incident_history.csv](task2-n8n-incident-agent/sheets-seed/incident_history.csv)
+  - **Demo Video:** [rohan-baranwal-task-2.mp4](https://nagarro-my.sharepoint.com/:v:/p/rohan_baranwal/IQAqyca0Ci9CS7AZlaTnd9W5ASk1saN-mP4ZwETSVSLxiQ0?e=7Jqtp2)
   - **Workflow & Thresholds Documentation:** [task2-n8n-incident-agent/README.md](task2-n8n-incident-agent/README.md)
 
 ---
